@@ -5,12 +5,16 @@ import io.gatling.http.Predef._
 import io.gatling.http.protocol.HttpProtocolBuilder
 
 object Protocols {
-  private val url = "https://performance.lite.mybahmni.in/" //System.getProperty("base_url")
+  private val url = "https://dev-lite.mybahmni.in/" //System.getProperty("base_url")
+  private val username = Option(System.getenv("BAHMNI_USERNAME"))
+    .getOrElse(throw new RuntimeException("BAHMNI_USERNAME environment variable must be set"))
+  private val password = Option(System.getenv("BAHMNI_PASSWORD"))
+    .getOrElse(throw new RuntimeException("BAHMNI_PASSWORD environment variable must be set"))
   val default: HttpProtocolBuilder = http
     .baseUrl(url)
     .disableCaching
     .inferHtmlResources()
-    .basicAuth("superman", "Admin123")
+    .basicAuth(username, password)
     .acceptHeader("Cache-Control, max-age=0, no-store")
     .acceptHeader("application/json, text/plain, */*")
     .contentTypeHeader("application/json")

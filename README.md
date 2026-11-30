@@ -13,7 +13,8 @@ Simulations can be run locally using Gradle. `./gradlew gatlingRun`
 **Pre-requisites**
  - Ensure at-least 50 patients are active in OPD
  - Clone the repository and navigate to root directory
- 
+ - Export `BAHMNI_USERNAME` and `BAHMNI_PASSWORD` env variables with valid credentials for the target server (e.g. `export BAHMNI_USERNAME=superman BAHMNI_PASSWORD=Admin123`) — the simulation reads these instead of hardcoded credentials and fails fast if either is unset
+
 **IDE Execution**
 `export LOAD_SIMULATION_TYPE='Standard' && ./gradlew gatlingRun` \
 **High** `export LOAD_SIMULATION_TYPE='High' && ./gradlew gatlingRun` \

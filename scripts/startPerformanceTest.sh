@@ -42,4 +42,4 @@ fi
 
 git status
 
-./gradlew gatlingRun --no-build-cache
+./gradlew gatlingRun --simulation simulations.BahmniClinic --no-build-cache

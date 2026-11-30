@@ -1,0 +1,37 @@
+name: BahmniV2 FHIR Performance Test
+
+# Runs the new FHIR-based flows (Registration's FHIR create/edit/search + ConsultationV2's
+# EncounterBundle save) at a small load against dev-lite.mybahmni.in on every push/PR to master.
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+
+jobs:
+  bahmniv2-performance-test:
+    name: Run BahmniV2 Performance Test
+    runs-on: ubuntu-latest
+    env:
+      LOAD_SIMULATION_TYPE: dev
+      ACTIVE_USERS: '20'
+      DURATION: '6'
+      UNITS: minutes
+      BAHMNI_USERNAME: ${{ secrets.BAHMNI_APP_USERNAME }}
+      BAHMNI_PASSWORD: ${{ secrets.BAHMNI_APP_PASSWORD }}
+    steps:
+      - name: Checkout Performance Test Suite
+        uses: actions/checkout@v3
+
+      - name: Run BahmniV2 Performance Test
+        run: ./gradlew gatlingRun --simulation simulations.BahmniV2
+
+      - name: Upload Gatling report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bahmniv2-gatling-report
+          path: build/reports/gatling/
+          retention-days: 14

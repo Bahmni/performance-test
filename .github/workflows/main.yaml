@@ -13,6 +13,8 @@ on:
           - peak
 env:
   LOAD_SIMULATION_TYPE: ${{ github.event.inputs.TRAFFIC_LOAD || 'standard' }}
+  BAHMNI_USERNAME: ${{ secrets.BAHMNI_APP_USERNAME }}
+  BAHMNI_PASSWORD: ${{ secrets.BAHMNI_APP_PASSWORD }}
 jobs:
   performance-test:
     runs-on: ubuntu-latest
@@ -45,7 +47,7 @@ jobs:
       - name: Build Performance Module
         run: ./gradlew build
       - name: Run Performance Test
-        run: ./gradlew gatlingRun
+        run: ./gradlew gatlingRun --simulation simulations.BahmniClinic
       - name: Checkout reports branch
         uses: actions/checkout@v2
         with:
