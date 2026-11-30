@@ -18,7 +18,7 @@ object HttpRequests {
 
   def getUser(username: String): HttpRequestBuilder = {
     http("get user")
-      .get("/openmrs/ws/rest/v1/user?v=custom:(username,uuid,person:(uuid,),privileges:(name,retired),userProperties)")
+      .get("/openmrs/ws/rest/v1/user?v=custom:(username,uuid,person:(uuid),privileges:(name,retired),userProperties)")
       .queryParam("username", username)
   }
 
@@ -62,10 +62,28 @@ object HttpRequests {
       .asJson
   }
 
+  def postAuditLog(eventType: String, message: String, patientUuid: String): HttpRequestBuilder = {
+    http("post audit log " + eventType)
+      .post("/openmrs/ws/rest/v1/auditlog")
+      .body(
+        StringBody(
+          s"""{\"eventType\":\"$eventType\",\"message\":\"$message\",\"module\":\"MODULE_PERF_TEST\",\"patientUuid\":\"$patientUuid\"}"""
+        )
+      )
+      .asJson
+  }
+
   def getProviderForUser(userUuid: String): HttpRequestBuilder = {
     http("get provider")
       .get("/openmrs/ws/rest/v1/provider")
       .queryParam("user", userUuid)
+  }
+
+  def getProviderForUser(userUuid: String, v: String): HttpRequestBuilder = {
+    http("get provider")
+      .get("/openmrs/ws/rest/v1/provider")
+      .queryParam("user", userUuid)
+      .queryParam("v", v)
   }
 
   def getVisitLocation(visitLocationUuid: String): HttpRequestBuilder = {

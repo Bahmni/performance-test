@@ -1,0 +1,24 @@
+{
+  "resourceType": "RelatedPerson",
+  "patient": {
+    "reference": "Patient/#{edit_patient_uuid}"
+  },
+  "extension": [
+    {
+      "url": "http://fhir.bahmni.org/ext/relatedPatient",
+      "valueReference": {
+        "reference": "Patient/#{edit_patient_uuid}"
+      }
+    }
+  ],
+  "relationship": [
+    {
+      "coding": [
+        {
+          "system": "http://fhir.bahmni.org/RelationshipType",
+          "code": "#{relationshipTypeUuid}"
+        }
+      ]
+    }
+  ]
+}

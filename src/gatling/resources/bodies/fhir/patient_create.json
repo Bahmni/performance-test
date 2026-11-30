@@ -1,0 +1,33 @@
+{
+  "resourceType": "Patient",
+  "identifier": [
+    {
+      "extension": [
+        {
+          "url": "http://fhir.openmrs.org/ext/patient/identifier#location",
+          "valueReference": {
+            "reference": "Location/#{locationUuid}"
+          }
+        }
+      ],
+      "use": "official",
+      "type": {
+        "text": "Patient Identifier"
+      },
+      "value": "#{generated_identifier}"
+    }
+  ],
+  "name": [
+    {
+      "given": ["#{givenName}"],
+      "family": "demo"
+    }
+  ],
+  "gender": "female",
+  "birthDate": "2010-08-25",
+  "address": [
+    {
+      "line": ["#{streetAddress1}"]
+    }
+  ]
+}

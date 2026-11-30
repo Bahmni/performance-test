@@ -28,6 +28,7 @@ object Feeders {
     Map(
       "givenName" -> randomString(5),
       "streetAddress1" -> randomString(8),
+      "addressSearchTerm" -> randomString(3),
       "locationUuid" -> LOGIN_LOCATION_UUID,
       "providerUuid" -> PROVIDER_UUID,
       "orders" -> orders,

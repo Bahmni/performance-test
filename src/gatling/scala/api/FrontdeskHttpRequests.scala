@@ -1,8 +1,6 @@
 package api
 
 import io.gatling.core.Predef._
-import io.gatling.core.body.Body
-import io.gatling.core.session.Expression
 import io.gatling.http.Predef._
 import io.gatling.http.request.builder.HttpRequestBuilder
 
@@ -12,9 +10,48 @@ object FrontdeskHttpRequests {
       .get("/openmrs/module/addresshierarchy/ajax/getOrderedAddressHierarchyLevels.form")
   }
 
+  // A patient without an uploaded photo yet legitimately 404s here; that's not a failure.
+  def getPatientPhoto(patientUuid: String): HttpRequestBuilder = {
+    http("get patient photo")
+      .get("/openmrs/ws/rest/v2/patientImage")
+      .queryParam("patientUuid", patientUuid)
+      .check(status.in(200, 404))
+  }
+
+  def renderRegistrationCard(
+      templateId: String,
+      patientUuid: String,
+      providerUuid: String,
+      locationUuid: String
+  ): HttpRequestBuilder = {
+    http("render registration card")
+      .post("/openmrs/ws/rest/v1/bahmnicore/template/api/render")
+      .body(
+        StringBody(
+          s"""{"templateId":"$templateId","format":"html","locale":"en","context":{"patientUuid":"$patientUuid","patientUUID":"$patientUuid","providerUuid":"$providerUuid","locationUuid":"$locationUuid"}}"""
+        )
+      )
+      .asJson
+  }
+
   def getRelationshipTypes: HttpRequestBuilder = {
     http("get relationship types")
-      .get("/openmrs/ws/rest/v1/relationshiptype?v=custom:(aIsToB,bIsToA,uuid)")
+      .get("/openmrs/ws/rest/v1/relationshiptype?v=custom:(aIsToB,bIsToA,uuid)&limit=150")
+  }
+
+  def getPreGeneratedIdentifier(sourceUuid: String): HttpRequestBuilder = {
+    http("pre-generate identifier")
+      .post("/openmrs/ws/rest/v1/idgen/identifiersource/" + sourceUuid + "/identifier")
+      .body(StringBody("{}"))
+      .asJson
+  }
+
+  def getAddressHierarchyEntries(addressField: String, searchString: String): HttpRequestBuilder = {
+    http("get address hierarchy entries")
+      .get("/openmrs/module/addresshierarchy/ajax/getPossibleAddressHierarchyEntriesWithParents.form")
+      .queryParam("addressField", addressField)
+      .queryParam("searchString", searchString)
+      .queryParam("limit", "20")
   }
 
   def getPersonAttributeTypes: HttpRequestBuilder = {
@@ -33,35 +70,27 @@ object FrontdeskHttpRequests {
       .queryParam("v", "full")
   }
 
-  def searchPatientUsingName(loginLocationUuid: String, identifier: String): HttpRequestBuilder = {
-    http("Search Patient by Name")
-      .get("/openmrs/ws/rest/v1/bahmni/search/patient")
-      .queryParam("addressFieldValue", "")
-      .queryParam("customAttribute", "")
+  def searchPatientQuick(loginLocationUuid: String, searchTerm: String): HttpRequestBuilder = {
+    http("Search Patient by Identifier")
+      .get("/openmrs/ws/rest/v1/bahmni/search/patient/lucene")
+      .queryParam("filterOnAllIdentifiers", "false")
+      .queryParam("identifier", searchTerm)
+      .queryParam("q", searchTerm)
       .queryParam("loginLocationUuid", loginLocationUuid)
-      .queryParam("patientAttributes", "phoneNumber")
-      .queryParam("patientAttributes", "alternatePhoneNumber")
-      .queryParam("patientSearchResultsConfig", "phoneNumber")
-      .queryParam("patientSearchResultsConfig", "alternatePhoneNumber")
-      .queryParam("programAttributeFieldValue", "")
-      .queryParam("q", identifier)
       .queryParam("s", "byIdOrNameOrVillage")
       .queryParam("startIndex", "0")
   }
 
-  def searchPatientUsingIdentifier(loginLocationUuid: String, identifier: String): HttpRequestBuilder = {
-    http("Search Patient by Identifier")
-      .get("/openmrs/ws/rest/v1/bahmni/search/patient/lucene")
-      .queryParam("filterOnAllIdentifiers", "true")
-      .queryParam("identifier", identifier)
+  def searchPatientByCustomAttribute(loginLocationUuid: String, searchTerm: String, field: String): HttpRequestBuilder = {
+    http("Search Patient by Name")
+      .get("/openmrs/ws/rest/v1/bahmni/search/patient")
       .queryParam("loginLocationUuid", loginLocationUuid)
-      .queryParam("patientAttributes", "phoneNumber")
-      .queryParam("patientAttributes", "alternatePhoneNumber")
-      .queryParam("patientSearchResultsConfig", "phoneNumber")
-      .queryParam("patientSearchResultsConfig", "alternatePhoneNumber")
-      .queryParam("programAttributeFieldValue", "")
-      .queryParam("s", "byIdOrNameOrVillage")
       .queryParam("startIndex", "0")
+      .queryParam("s", "byIdOrNameOrVillage")
+      .queryParam("filterOnAllIdentifiers", "false")
+      .queryParam("customAttribute", searchTerm)
+      .queryParam("patientAttributes", field)
+      .queryParam("patientSearchResultsConfig", field)
   }
 
   def startVisitRequest(
@@ -77,18 +106,25 @@ object FrontdeskHttpRequests {
       .asJson
   }
 
+  def createVisit(
+      patient_uuid: String,
+      visit_type_id: String,
+      login_location_id: String
+  ): HttpRequestBuilder = {
+    http("create visit")
+      .post("/openmrs/ws/rest/v1/visit")
+      .queryParam("v", "custom:(uuid,startDatetime)")
+      .body(
+        StringBody(s"""{"patient":"$patient_uuid","visitType":"$visit_type_id","location":"$login_location_id"}""")
+      )
+      .asJson
+  }
+
   def getReasonForDeath: HttpRequestBuilder = {
     http("Get reason for death")
       .get(
         "/openmrs/ws/rest/v1/concept?s=byFullySpecifiedName&name=Reason+For+Death&v=custom:(uuid,name,set,names,setMembers:(uuid,display,name:(uuid,name),names,retired))"
       )
-  }
-
-  def createPatientRequest(body: Body with Expression[String]): HttpRequestBuilder = {
-    http("create patient")
-      .post("/openmrs/ws/rest/v1/bahmnicore/patientprofile")
-      .body(body)
-      .asJson
   }
 
   def getNutrition: HttpRequestBuilder = {

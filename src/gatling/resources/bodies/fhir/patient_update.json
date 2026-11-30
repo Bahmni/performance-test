@@ -1,0 +1,6 @@
+{
+  "resourceType": "Patient",
+  "id": "#{edit_patient_uuid}",
+  "gender": "#{edit_gender}",
+  "birthDate": "#{edit_birthDate}"
+}
