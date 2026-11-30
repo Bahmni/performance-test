@@ -1,0 +1,80 @@
+{
+  "resourceType": "EncounterBundle",
+  "type": "transaction",
+  "id": "#{v2_bundleId}",
+  "timestamp": "#{v2_timestamp}",
+  "entry": [
+    {
+      "fullUrl": "#{v2_encounterUuid}",
+      "resource": {
+        "resourceType": "Encounter",
+        "class": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+          "code": "AMB",
+          "display": "ambulatory"
+        },
+        "status": "in-progress",
+        "meta": {
+          "tag": [
+            {
+              "system": "http://fhir.openmrs.org/ext/encounter-tag",
+              "code": "encounter",
+              "display": "Encounter"
+            }
+          ]
+        },
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://fhir.openmrs.org/code-system/encounter-type",
+                "code": "#{v2_encounterTypeUuid}",
+                "display": "Consultation"
+              }
+            ]
+          }
+        ],
+        "subject": { "reference": "Patient/#{opdPatientId}" },
+        "participant": [
+          { "individual": { "reference": "Practitioner/#{providerUuid}", "type": "Practitioner" } }
+        ],
+        "partOf": { "reference": "Encounter/#{v2_activeVisitUuid}" },
+        "location": [
+          { "location": { "reference": "Location/#{locationUuid}" } }
+        ]
+      },
+      "request": { "method": "POST", "url": "Encounter" }
+    },
+    {
+      "fullUrl": "#{v2_conditionUuid}",
+      "resource": {
+        "resourceType": "Condition",
+        "subject": { "reference": "Patient/#{opdPatientId}" },
+        "category": [
+          { "coding": [ { "system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis" } ] }
+        ],
+        "code": { "coding": [ { "code": "#{v2_diagnosisConceptUuid}" } ] },
+        "clinicalStatus": { "coding": [ { "system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active" } ] },
+        "verificationStatus": { "coding": [ { "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed" } ] },
+        "encounter": { "reference": "#{v2_encounterUuid}" },
+        "recorder": { "reference": "Practitioner/#{providerUuid}", "type": "Practitioner" },
+        "recordedDate": "#{v2_timestamp}"
+      },
+      "request": { "method": "POST", "url": "Condition" }
+    },
+    {
+      "fullUrl": "#{v2_observationUuid}",
+      "resource": {
+        "resourceType": "Observation",
+        "status": "final",
+        "code": { "coding": [ { "code": "#{v2_observationConceptUuid}" } ] },
+        "subject": { "reference": "Patient/#{opdPatientId}" },
+        "encounter": { "reference": "#{v2_encounterUuid}" },
+        "performer": [ { "reference": "Practitioner/#{providerUuid}", "type": "Practitioner" } ],
+        "valueString": "72",
+        "effectiveDateTime": "#{v2_timestamp}"
+      },
+      "request": { "method": "POST", "url": "Observation" }
+    }
+  ]
+}

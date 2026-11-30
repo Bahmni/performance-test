@@ -25,6 +25,21 @@ object DoctorHttpRequests {
       .get("/openmrs/ws/rest/v1/ordertype?v=custom:(uuid,display,conceptClasses:(uuid,display,name))")
   }
 
+  def getEncounterType(name: String): HttpRequestBuilder = {
+    http("get encounter type")
+      .get("/openmrs/ws/rest/v1/encountertype")
+      .queryParam("q", name)
+      .queryParam("v", "custom:(uuid,name)")
+  }
+
+  def searchTerminologyConcepts(term: String, limit: Int, locale: String): HttpRequestBuilder = {
+    http("search terminology concepts")
+      .get("/openmrs/ws/rest/v1/bahmni/terminologies/concepts")
+      .queryParam("limit", limit)
+      .queryParam("locale", locale)
+      .queryParam("term", term)
+  }
+
   def getActiveOpdPatients(locationUuid: String, providerUuid: String, sqlName: String): HttpRequestBuilder = {
     http(sqlName)
       .get("/openmrs/ws/rest/v1/bahmnicore/sql")

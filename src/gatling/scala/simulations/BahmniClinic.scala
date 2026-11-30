@@ -4,7 +4,7 @@ package simulations
 import api.Constants._
 import configurations.{TrafficLoad, UserFlow}
 import io.gatling.core.Predef._
-import scenarios.{Consultation, Registration}
+import scenarios.{Consultation, ConsultationV2, Registration}
 
 import scala.concurrent.duration._
 import scala.language.postfixOps
@@ -13,7 +13,8 @@ import scala.language.postfixOps
 class BahmniClinic extends Simulation {
   setUp(
       Registration.scenario(UserFlow.Registration.trafficLoadShare) ++
-      Consultation.scenario(UserFlow.Consultation.trafficLoadShare)
+      Consultation.scenario(UserFlow.Consultation.trafficLoadShare) ++
+      ConsultationV2.scenario(UserFlow.ConsultationV2.trafficLoadShare)
   ).assertions(
     forAll.responseTime.percentile(PERCENTILE1).lt(PERCENTILE1_EXPECTED_RESPONSE_TIME),
     forAll.responseTime.percentile(PERCENTILE2).lt(PERCENTILE2_EXPECTED_RESPONSE_TIME),

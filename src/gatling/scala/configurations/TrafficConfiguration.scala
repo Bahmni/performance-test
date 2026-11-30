@@ -17,8 +17,14 @@ object UserFlow {
       ScenarioConfig("Registration - Patient document upload", 10, 2 minutes)
   }
   object Consultation {
-    val trafficLoadShare: Int = 50
+    val trafficLoadShare: Int = 25
     val averagePatient: ScenarioConfig = ScenarioConfig("Consultation - Average Patient", 100, 5 minutes)
+  }
+  // New React clinical UI (FHIR EncounterBundle save), run alongside the legacy Consultation
+  // flow against the same OPD queue; the former 50% Consultation share is split 25/25 between them.
+  object ConsultationV2 {
+    val trafficLoadShare: Int = 25
+    val averagePatient: ScenarioConfig = ScenarioConfig("Consultation V2 - Average Patient", 100, 5 minutes)
   }
 }
 
