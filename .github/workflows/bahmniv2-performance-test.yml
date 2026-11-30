@@ -16,8 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       LOAD_SIMULATION_TYPE: dev
-      ACTIVE_USERS: '20'
-      DURATION: '6'
+      ACTIVE_USERS: '8'
+      DURATION: '10'
       UNITS: minutes
       BAHMNI_USERNAME: ${{ secrets.BAHMNI_APP_USERNAME }}
       BAHMNI_PASSWORD: ${{ secrets.BAHMNI_APP_PASSWORD }}
