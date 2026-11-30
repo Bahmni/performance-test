@@ -1,19 +1,17 @@
 plugins {
     id 'scala'
     // The following line allows to load io.gatling.gradle plugin and directly apply it
-    id 'io.gatling.gradle' version '3.8.3.2'
+    id 'io.gatling.gradle' version '3.15.0'
 }
 
 gatling {
-    // WARNING: options below only work when logback config file isn't provided
-    logLevel = 'WARN' // logback root level
-    logHttp = 'NONE' // set to 'ALL' for all HTTP traffic in TRACE, 'FAILURES' for failed HTTP traffic in DEBUG
-    simulations = {
-        include "**/simulations/Bahmni*.scala"
-    }
+    // logLevel/logHttp are no longer extension properties in 3.15 — logging is controlled via
+    // src/gatling/resources/logback-test.xml instead (see LOG_LEVEL there).
+    // simulation selection (previously `simulations { include ... }`) is now done per-run via
+    // `./gradlew gatlingRun --simulation <FQN>` or `--all`; gatlingRun auto-selects when only one exists.
     enterprise {
-        // Enterprise Cloud (https://cloud.gatling.io/) configuration reference: https://gatling.io/docs/gatling/reference/current/extensions/gradle_plugin/#working-with-gatling-enterprise-cloud
-        // Enterprise Self-Hosted configuration reference: https://gatling.io/docs/gatling/reference/current/extensions/gradle_plugin/#working-with-gatling-enterprise-self-hosted
+        // Enterprise Cloud (https://cloud.gatling.io/) configuration reference: https://docs.gatling.io/reference/integrations/build-tools/gradle-plugin/#running-your-simulations-on-gatling-enterprise-cloud
+        // Enterprise Self-Hosted configuration reference: https://docs.gatling.io/reference/integrations/build-tools/gradle-plugin/#running-your-simulations-on-gatling-enterprise-self-hosted
     }
 }
 
@@ -27,6 +25,6 @@ compileJava {
 }
 
 dependencies {
-    implementation 'io.gatling.highcharts:gatling-charts-highcharts:3.7.6'
+    implementation 'io.gatling.highcharts:gatling-charts-highcharts:3.15.0'
     implementation 'me.vican.jorge:dijon_2.12:0.6.0'
 }
