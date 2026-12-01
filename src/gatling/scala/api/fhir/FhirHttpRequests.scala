@@ -81,4 +81,20 @@ object FhirHttpRequests {
       .body(ElFileBody("bodies/fhir/encounter_bundle.json"))
       .asJson
   }
+
+  def getDocumentReferences(patientUuid: String, count: Int, offset: Int): HttpRequestBuilder = {
+    http("get patient document references (FHIR)")
+      .get("/openmrs/ws/fhir2/R4/DocumentReference")
+      .queryParam("patient", patientUuid)
+      .queryParam("_sort", "-_lastUpdated")
+      .queryParam("_count", count)
+      .queryParam("_getpagesoffset", offset)
+  }
+
+  def createDocumentBundle: HttpRequestBuilder = {
+    http("save patient document bundle (FHIR)")
+      .post("/openmrs/ws/fhir2/R4/EncounterBundle")
+      .body(ElFileBody("bodies/fhir/patient_document_bundle.json"))
+      .asJson
+  }
 }

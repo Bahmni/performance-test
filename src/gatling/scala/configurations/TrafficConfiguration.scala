@@ -26,6 +26,12 @@ object UserFlow {
     val trafficLoadShare: Int = 25
     val averagePatient: ScenarioConfig = ScenarioConfig("Consultation V2 - Average Patient", 100, 5 minutes)
   }
+  // New Patient Documents React UI (apps/patient-documents), backed by FHIR
+  // Encounter/DocumentReference resources via EncounterBundle.
+  object PatientDocumentsV2 {
+    val trafficLoadShare: Int = 10
+    val averagePatient: ScenarioConfig = ScenarioConfig("Patient Documents V2 - Upload Document", 100, 2 minutes)
+  }
 }
 
 object TrafficLoad {

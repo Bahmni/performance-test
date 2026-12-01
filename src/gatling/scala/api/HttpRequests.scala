@@ -199,4 +199,18 @@ object HttpRequests {
       .queryParam("v",v)
 
   }
+
+  def getDocumentTypes(conceptName: String): HttpRequestBuilder = {
+    http("get document type concepts")
+      .get("/openmrs/ws/rest/v1/concept")
+      .queryParam("q", conceptName)
+      .queryParam("v", "custom:(setMembers:(uuid,display))")
+  }
+
+  def getMaxUploadFileSize: HttpRequestBuilder = {
+    http("get max upload file size setting")
+      .get("/openmrs/ws/rest/v1/systemsetting")
+      .queryParam("q", "bahmni.documentUpload.maxFileSizeInMB")
+      .queryParam("v", "custom:(property,value)")
+  }
 }
